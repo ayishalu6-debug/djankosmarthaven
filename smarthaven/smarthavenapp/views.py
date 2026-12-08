@@ -5,6 +5,11 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 # Create your views here.
+
+
+
+
+
 class userregistrationapi(APIView):
     def post(self,request):
         user_serial=usertableserializers(data=request.data)
@@ -16,3 +21,96 @@ class userregistrationapi(APIView):
             user_serial.save(LOGIN_ID=login_profile)
             return Response(user_serial.data,status=status.HTTP_201_CREATED)
         return Response({'loginerror':login_serial.errors if not login_valid else None,'usererror':user_serial.errors if not data_valid else None},status=status.HTTP_400_BAD_REQUEST)
+class userloginapi(APIView):
+     def post(self,request):
+                 response_dict={}
+                 username=request.data.get('username')
+                 password=request.data.get('password')
+                 if not username or not password:
+                     response_dict['message']='failed'
+                     return Response(response_dict,status=status.HTTP_400_BAD_REQUEST)
+                 t_user=logintable.objects.filter(username=username,password=password).first()
+                 if not t_user:
+                     response_dict['message']='failed'
+                     return Response(response_dict,status=status.HTTP_401_UNAUTHORIZED)
+                 else:
+                     response_dict['message']='success'
+                     response_dict['login_id']=t_user.id
+                     return Response(response_dict,status=status.HTTP_201_CREATED)
+     
+class userprofileapi(APIView):
+   
+
+    def get(self, request, login_id):
+        login = logintable.objects.filter(
+            id=login_id,
+            usertype='user'
+        ).first()
+
+        if not login:
+            return Response(
+                {'message': 'User not found'},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        user = usertable.objects.filter(
+            LOGIN_ID=login
+        ).first()
+
+        if not user:
+            return Response(
+                {'message': 'Profile not found'},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        data = {
+            'user_id': user.user_id,
+            'name': user.name,
+            'address': user.address,
+            'phone': user.phone,
+            'email': user.email,
+        }
+
+        return Response(data, status=status.HTTP_200_OK)
+    
+
+    def put(self, request, login_id):
+    
+            login = logintable.objects.filter(
+                id=login_id,
+                usertype='user'
+            ).first()
+    
+            if not login:
+                return Response(
+                    {'message': 'user not found'},
+                    
+                    status=status.HTTP_404_NOT_FOUND
+                )
+    
+            user = usertable.objects.filter(LOGIN_ID=login).first()
+    
+            if not user:
+                return Response(
+                    {'message': 'Profile not found'},
+                    status=status.HTTP_404_NOT_FOUND
+                )
+    
+            serializer = usertableserializers(
+                user,
+                data=request.data,
+                partial=True
+            )
+    
+            if serializer.is_valid():
+                serializer.save()
+    
+                return Response({
+                    'message': 'profile updated successfully',
+                    'user': serializer.data
+                }, status=status.HTTP_200_OK)
+    
+            return Response({
+                'message': 'update failed',
+                'errors': serializer.errors
+            }, status=status.HTTP_400_BAD_REQUEST)

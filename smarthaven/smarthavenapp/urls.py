@@ -17,9 +17,11 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path
 
-from smarthaven.smarthavenapp.views import userregistrationapi
+from .views import *
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('userregistration',userregistrationapi.as_view(),name='userregistration')
+    path('userregistration',userregistrationapi.as_view(),name='userregistration'),
+    path('userlogin',userloginapi.as_view(),name='userlogin'),
+    path('userprofile/<int:login_id>',userprofileapi.as_view(),name='userprofile')
 ]
