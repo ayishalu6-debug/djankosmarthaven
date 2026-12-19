@@ -24,9 +24,11 @@ class alerttable(models.Model):
     status=models.CharField(max_length=30,null=True, blank=True)
     
 class friendtable(models.Model):
-    field_id=models.CharField(max_length=30,null=True, blank=True)
-    USER_ID=models.ForeignKey(usertable, on_delete=models.CASCADE,null=True, blank=True)
     friend_user_id=models.IntegerField(null=True, blank=True)
+    name=models.CharField(max_length=30,null=True,blank=True)
+    relation=models.CharField(max_length=30,null=True,blank=True)
+    image=models.ImageField(null=True,blank=True)
+    USER_ID=models.ForeignKey(usertable, on_delete=models.CASCADE,null=True, blank=True)
     date=models.DateField(null=True, blank=True)
     status=models.CharField(max_length=30,null=True, blank=True)
 class remaindertable(models.Model):

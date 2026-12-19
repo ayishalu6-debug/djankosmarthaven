@@ -21,7 +21,7 @@ class alerttableserializers(serializers.ModelSerializer):
 class friendtableserializers(serializers.ModelSerializer):
     class Meta:
         model=friendtable
-        fields=['field_id','user_id','friend_user_id','date','status']
+        fields=['id','name','image','friend_user_id','date','status','relation']
 class remindertableserializers(serializers.ModelSerializer):
     class Meta:
         model=remaindertable
